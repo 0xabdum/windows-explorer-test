@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(0.98 0 0);
+  --foreground: oklch(0.15 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0 0);
+  --primary: oklch(0.48 0.15 258);
+  --primary-foreground: oklch(1 0 0);
+  --muted: oklch(0.92 0.01 0);
+  --muted-foreground: oklch(0.56 0.02 0);
+  --border: oklch(0.88 0.01 0);
+}
+
+.dark {
+  --background: oklch(0.13 0.01 0);
+  --foreground: oklch(0.96 0.01 0);
+  --card: oklch(0.17 0.02 0);
+  --card-foreground: oklch(0.96 0.01 0);
+  --primary: oklch(0.65 0.2 258);
+  --primary-foreground: oklch(0.13 0.01 0);
+  --muted: oklch(0.27 0.02 0);
+  --muted-foreground: oklch(0.68 0.02 0);
+  --border: oklch(0.27 0.02 0);
+}
+
+@theme inline {
+  --font-sans: 'Geist', 'Geist Fallback';
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-border/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
