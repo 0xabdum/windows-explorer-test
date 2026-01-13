@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: windows-explorer-db
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: P@ssw0rd
+      POSTGRES_DB: windows_explorer
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - explorer-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U test']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: windows-explorer-backend
+    environment:
+      DATABASE_URL: postgresql://test:P@ssw0rd@postgres:5432/windows_explorer
+      NODE_ENV: development
+      PORT: 3000
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - explorer-network
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:3000/health',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: windows-explorer-frontend
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - explorer-network
+    command: bun run dev
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: windows-explorer-nginx
+    ports:
+      - '8080:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    networks:
+      - explorer-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  explorer-network:
+    driver: bridge
